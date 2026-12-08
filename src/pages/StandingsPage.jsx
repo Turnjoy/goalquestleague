@@ -1,10 +1,6 @@
-import ProtectedRoute from '../components/ProtectedRoute.jsx';
 import StandingsBrowser from '../components/StandingsBrowser.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
 
 function StandingsContent() {
-  const { profile } = useAuth();
-
   return (
     <section className="space-y-6">
       <div>
@@ -13,14 +9,11 @@ function StandingsContent() {
           Every configured club is listed for the selected competition, league, division, and season.
         </p>
       </div>
-      <StandingsBrowser
-        initialLeague={profile?.league_name || ''}
-        initialDivision={profile?.division || ''}
-      />
+      <StandingsBrowser />
     </section>
   );
 }
 
 export default function StandingsPage() {
-  return <ProtectedRoute><StandingsContent /></ProtectedRoute>;
+  return <StandingsContent />;
 }

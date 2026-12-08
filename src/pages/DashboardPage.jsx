@@ -1,5 +1,6 @@
 import { Bell } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Badge from '../components/Badge.jsx';
 import FixtureCard from '../components/FixtureCard.jsx';
 import ProtectedRoute from '../components/ProtectedRoute.jsx';
@@ -8,6 +9,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { confirmScore, disputeScore, fetchMyFixtures, fetchStandings, fetchUserSquad } from '../lib/leagueApi.js';
 import { clubAssignmentTopic } from '../lib/clubAssignments.js';
 import { supabase } from '../lib/supabase.js';
+import TrophyCabinet from '../components/TrophyCabinet.jsx';
 
 function DashboardContent() {
   const { user, profile, loadProfile } = useAuth();
@@ -149,6 +151,10 @@ function DashboardContent() {
         <div className="overflow-x-auto w-full">
           <StandingsTable division={profile.division} league={profile.league_name} />
         </div>
+      </section>
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-black text-slate-900 dark:text-white">My Trophy Cabinet</h2><p className="text-sm text-slate-600 dark:text-slate-400">Awards recorded for your manager account.</p></div>{profile.club_id && <Link to={`/clubs/${profile.club_id}/trophies`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold dark:border-slate-600">View club cabinet</Link>}</div>
+        <TrophyCabinet managerId={user.id} managerName={profile.manager_handle || profile.gamertag || profile.full_name} />
       </section>
     </div>
   );

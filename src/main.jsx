@@ -19,6 +19,8 @@ import WorldCupPage from './pages/WorldCupPage.jsx';
 import WorldCupAdminPage from './pages/WorldCupAdminPage.jsx';
 import CupManagementPage from './pages/CupManagementPage.jsx';
 import CupsPage from './pages/CupsPage.jsx';
+import HistoryPage from './pages/HistoryPage.jsx';
+import ClubTrophiesPage from './pages/ClubTrophiesPage.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import './styles/index.css';
 
@@ -32,6 +34,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <Route element={<App />}>
               <Route index element={<LandingPage />} />
               <Route path="/leaderboard" element={<LeaderboardPage />} />
+              <Route path="/history" element={<HistoryPage />} />
+              <Route path="/clubs/:clubId/trophies" element={<ClubTrophiesPage />} />
               <Route path="/rules" element={<RulesPage />} />
               <Route path="/world-cup" element={<WorldCupPage />} />
               <Route path="/cups" element={<CupsPage />} />

@@ -10,13 +10,14 @@ import { normalizeWhatsAppNumber } from '../lib/whatsappPhone.js';
 const links = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/fixtures', label: 'Fixtures' },
-  { to: '/standings', label: 'Standings' },
 ];
 
 const publicLinks = [
   { to: '/cups', label: 'Cups' },
   { to: '/world-cup', label: 'World Cup' },
   { to: '/leaderboard', label: 'Leaderboard' },
+  { to: '/standings', label: 'Standings' },
+  { to: '/history', label: 'History' },
   { to: '/rules', label: 'Rules' },
 ];
 

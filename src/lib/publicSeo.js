@@ -9,6 +9,11 @@ export const PUBLIC_SEO = {
     title: 'eFootball League Nigeria Leaderboard | GoalQuest League',
     description: 'Follow GoalQuest League divisions, learn how eFootball results shape the standings, and register to compete in Nigeria.',
   },
+  history: {
+    path: '/history',
+    title: 'GoalQuest League Trophy History | Season Winners',
+    description: 'Browse GoalQuest League season winners, clubs, points, and award honours across every league division.',
+  },
   rules: {
     path: '/rules',
     title: 'eFootball Tournament Rules & Score Submission | GoalQuest League',
