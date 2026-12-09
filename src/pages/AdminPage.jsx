@@ -50,7 +50,7 @@ function TrophyTierPreview() {
 
   function imageUrl(path) {
     const objectPath = String(path || '').replace(/^trophy-cups\//, '');
-    return supabase.storage.from('trophy-cups').getPublicUrl(objectPath).data.publicUrl;
+    return `${supabase.storage.from('trophy-cups').getPublicUrl(objectPath).data.publicUrl}?v=20261209-special-art-v2`;
   }
 
   if (error) return <p role="alert" className="text-sm font-semibold text-rose-600">{error}</p>;

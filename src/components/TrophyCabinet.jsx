@@ -4,7 +4,7 @@ import TrophyCanvas from './TrophyCanvas.jsx';
 
 function imageUrl(path) {
   const objectPath = String(path || '').replace(/^trophy-cups\//, '');
-  return supabase.storage.from('trophy-cups').getPublicUrl(objectPath).data.publicUrl;
+  return `${supabase.storage.from('trophy-cups').getPublicUrl(objectPath).data.publicUrl}?v=20261209-special-art-v2`;
 }
 
 export default function TrophyCabinet({ managerId, clubId, managerName, mode = 'personal', authorizedClubManager = false }) {

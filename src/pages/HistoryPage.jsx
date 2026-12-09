@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase.js';
 import { PUBLIC_SEO } from '../lib/publicSeo.js';
 
 function trophyImage(path) {
-  return supabase.storage.from('trophy-cups').getPublicUrl(String(path || '').replace(/^trophy-cups\//, '')).data.publicUrl;
+  return `${supabase.storage.from('trophy-cups').getPublicUrl(String(path || '').replace(/^trophy-cups\//, '')).data.publicUrl}?v=20261209-special-art-v2`;
 }
 
 export default function HistoryPage() {
