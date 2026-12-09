@@ -74,14 +74,14 @@ export default function StandingsTable({ division, league, season }) {
           <table className="w-full min-w-[780px] border-separate border-spacing-0 text-sm">
             <thead className="sticky top-0 z-20 bg-slate-900 text-white dark:bg-slate-800">
               <tr>
-                <th scope="col" className="sticky left-0 z-30 w-56 min-w-56 bg-slate-900 px-2 py-2.5 text-left font-bold text-xs sm:w-64 sm:min-w-64 sm:px-3 sm:py-3 sm:text-sm dark:bg-slate-800">
+                <th scope="col" className="sticky left-0 z-30 w-48 min-w-48 bg-slate-900 px-1.5 py-2 text-left font-bold text-[10px] sm:w-64 sm:min-w-64 sm:px-3 sm:py-3 sm:text-sm dark:bg-slate-800">
                   # / Club &amp; Manager
                 </th>
                 {STAT_COLUMNS.map((column, idx) => (
                   <th
                     key={column.label}
                     scope="col"
-                    className={`whitespace-nowrap px-2 py-2.5 text-center font-bold text-xs sm:px-3 sm:py-3 sm:text-sm ${
+                    className={`whitespace-nowrap px-1.5 py-2 text-center font-bold text-[10px] sm:px-3 sm:py-3 sm:text-sm ${
                       column.emphasized ? 'text-amber-300' : ''
                     } ${idx < 3 ? '' : 'hidden sm:table-cell'}`}
                   >
@@ -97,21 +97,21 @@ export default function StandingsTable({ division, league, season }) {
                 const managerName = row.manager_name || row.player_name || 'Manager unassigned';
                 return (
                   <tr key={row.club_id ?? row.id ?? index} className="group">
-                    <th scope="row" className="sticky left-0 z-10 w-56 min-w-56 border-b border-slate-200 bg-white px-2 py-2 text-left align-middle text-xs sm:w-64 sm:min-w-64 sm:px-3 sm:py-2.5 sm:text-sm dark:border-slate-700 dark:bg-slate-900">
-                      <div className="flex items-center gap-2">
-                        <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black sm:h-7 sm:w-7 sm:text-xs ${position <= 3 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-white'}`}>
+                    <th scope="row" className="sticky left-0 z-10 w-48 min-w-48 border-b border-slate-200 bg-white px-1.5 py-1.5 text-left align-middle text-[10px] sm:w-64 sm:min-w-64 sm:px-3 sm:py-2.5 sm:text-sm dark:border-slate-700 dark:bg-slate-900">
+                      <div className="flex items-center gap-1.5">
+                        <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-black sm:h-7 sm:w-7 sm:text-xs ${position <= 3 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-white'}`}>
                           {position}
                         </span>
                         <span className="min-w-0">
                           <span className="block break-words font-black leading-tight text-slate-900 group-hover:text-pitch dark:text-white sm:leading-5">{clubName}</span>
-                          <span className="block break-words text-[10px] font-medium leading-tight text-slate-500 dark:text-slate-400 sm:text-xs sm:leading-4">{managerName}</span>
+                          <span className="block break-rows text-[9px] font-medium leading-tight text-slate-500 dark:text-slate-400 sm:text-xs sm:leading-4">{managerName}</span>
                         </span>
                       </div>
                     </th>
                     {STAT_COLUMNS.map((column, idx) => (
                       <td
                         key={column.label}
-                        className={`whitespace-nowrap border-b border-slate-200 px-2 py-2 text-center text-xs font-semibold sm:px-3 sm:py-2.5 sm:text-sm dark:border-slate-700 ${
+                        className={`whitespace-nowrap border-b border-slate-200 px-1.5 py-1.5 text-center text-[10px] font-semibold sm:px-3 sm:py-2.5 sm:text-sm dark:border-slate-700 ${
                           column.emphasized ? 'font-black text-pitch' : 'text-slate-700 dark:text-slate-300'
                         } ${idx < 3 ? '' : 'hidden sm:table-cell'}`}
                       >
