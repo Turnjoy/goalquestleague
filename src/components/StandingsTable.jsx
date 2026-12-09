@@ -74,11 +74,17 @@ export default function StandingsTable({ division, league, season }) {
           <table className="w-full min-w-[780px] border-separate border-spacing-0 text-sm">
             <thead className="sticky top-0 z-20 bg-slate-900 text-white dark:bg-slate-800">
               <tr>
-                <th scope="col" className="sticky left-0 z-30 w-64 min-w-64 bg-slate-900 px-3 py-3 text-left font-bold dark:bg-slate-800">
+                <th scope="col" className="sticky left-0 z-30 w-56 min-w-56 bg-slate-900 px-2 py-2.5 text-left font-bold text-xs sm:w-64 sm:min-w-64 sm:px-3 sm:py-3 sm:text-sm dark:bg-slate-800">
                   # / Club &amp; Manager
                 </th>
-                {STAT_COLUMNS.map(column => (
-                  <th key={column.label} scope="col" className={`whitespace-nowrap px-3 py-3 text-center font-bold ${column.emphasized ? 'text-amber-300' : ''}`}>
+                {STAT_COLUMNS.map((column, idx) => (
+                  <th
+                    key={column.label}
+                    scope="col"
+                    className={`whitespace-nowrap px-2 py-2.5 text-center font-bold text-xs sm:px-3 sm:py-3 sm:text-sm ${
+                      column.emphasized ? 'text-amber-300' : ''
+                    } ${idx < 2 ? '' : 'hidden sm:table-cell'}`}
+                  >
                     {column.label}
                   </th>
                 ))}
@@ -91,19 +97,24 @@ export default function StandingsTable({ division, league, season }) {
                 const managerName = row.manager_name || row.player_name || 'Manager unassigned';
                 return (
                   <tr key={row.club_id ?? row.id ?? index} className="group">
-                    <th scope="row" className="sticky left-0 z-10 w-64 min-w-64 border-b border-slate-200 bg-white px-3 py-2.5 text-left align-middle dark:border-slate-700 dark:bg-slate-900">
-                      <div className="flex items-center gap-2.5">
-                        <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${position <= 3 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-white'}`}>
+                    <th scope="row" className="sticky left-0 z-10 w-56 min-w-56 border-b border-slate-200 bg-white px-2 py-2 text-left align-middle text-xs sm:w-64 sm:min-w-64 sm:px-3 sm:py-2.5 sm:text-sm dark:border-slate-700 dark:bg-slate-900">
+                      <div className="flex items-center gap-2">
+                        <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black sm:h-7 sm:w-7 sm:text-xs ${position <= 3 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-white'}`}>
                           {position}
                         </span>
                         <span className="min-w-0">
-                          <span className="block break-words font-black leading-5 text-slate-900 group-hover:text-pitch dark:text-white">{clubName}</span>
-                          <span className="block break-words text-xs font-medium leading-4 text-slate-500 dark:text-slate-400">{managerName}</span>
+                          <span className="block break-words font-black leading-tight text-slate-900 group-hover:text-pitch dark:text-white sm:leading-5">{clubName}</span>
+                          <span className="block break-words text-[10px] font-medium leading-tight text-slate-500 dark:text-slate-400 sm:text-xs sm:leading-4">{managerName}</span>
                         </span>
                       </div>
                     </th>
-                    {STAT_COLUMNS.map(column => (
-                      <td key={column.label} className={`whitespace-nowrap border-b border-slate-200 px-3 py-2.5 text-center dark:border-slate-700 ${column.emphasized ? 'font-black text-pitch' : 'font-semibold text-slate-700 dark:text-slate-300'}`}>
+                    {STAT_COLUMNS.map((column, idx) => (
+                      <td
+                        key={column.label}
+                        className={`whitespace-nowrap border-b border-slate-200 px-2 py-2 text-center text-xs font-semibold sm:px-3 sm:py-2.5 sm:text-sm dark:border-slate-700 ${
+                          column.emphasized ? 'font-black text-pitch' : 'text-slate-700 dark:text-slate-300'
+                        } ${idx < 2 ? '' : 'hidden sm:table-cell'}`}
+                      >
                         {column.value(row)}
                       </td>
                     ))}
@@ -112,7 +123,7 @@ export default function StandingsTable({ division, league, season }) {
               })}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={STAT_COLUMNS.length + 1} className="px-3 py-8 text-center text-slate-500 dark:text-slate-400">
+                  <td colSpan={STAT_COLUMNS.length + 1} className="px-2 py-6 text-center text-xs text-slate-500 dark:text-slate-400 sm:px-3 sm:py-8 sm:text-sm">
                     No configured clubs match these standings filters.
                   </td>
                 </tr>
