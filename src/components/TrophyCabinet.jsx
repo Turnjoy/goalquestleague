@@ -18,7 +18,8 @@ export default function TrophyCabinet({ managerId, clubId, managerName, mode = '
       let query = supabase.from('trophy_awards')
         .select('id, trophy_tier_id, club_id, manager_id, season, award_type')
         .order('season', { ascending: false });
-      query = mode === 'club' ? query.eq('club_id', clubId) : query.eq('manager_id', managerId).eq('award_type', 'personal');
+      if (mode === 'club') query = query.eq('club_id', clubId);
+      else if (mode === 'personal') query = query.eq('manager_id', managerId).eq('award_type', 'personal');
       const { data, error: awardError } = await query;
       if (awardError) throw awardError;
       const ids = [...new Set((data || []).map(item => item.trophy_tier_id))];

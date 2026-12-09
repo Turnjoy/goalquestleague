@@ -5,6 +5,7 @@ import Badge from '../components/Badge.jsx';
 import ProtectedRoute from '../components/ProtectedRoute.jsx';
 import SeasonClubAssignments from '../components/SeasonClubAssignments.jsx';
 import AdminTrophyCabinet from '../components/AdminTrophyCabinet.jsx';
+import TrophyCabinet from '../components/TrophyCabinet.jsx';
 import {
   deductPlayerPoints,
   fetchDisputedFixtures,
@@ -28,6 +29,47 @@ import {
 } from '../lib/leagueApi.js';
 import { CLUB_LEAGUE_DIVISIONS, CLUB_LEAGUE_NAMES, DIVISION_NAMES, LEAGUE_NAMES, LEAGUES, UNASSIGNED_DIVISION } from '../lib/divisions.js';
 import { supabase } from '../lib/supabase.js';
+
+function SeasonTrophyAwards() {
+  const [archiving, setArchiving] = useState(false);
+  const [archiveResult, setArchiveResult] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  async function archiveChampions() {
+    setArchiving(true);
+    setArchiveResult('');
+    const { data, error } = await supabase.rpc('admin_archive_season_champions', {});
+    setArchiving(false);
+    if (error) setArchiveResult(`Archive failed: ${error.message}`);
+    else {
+      setArchiveResult(`Archived ${data ?? 0} season champion${data === 1 ? '' : 's'}.`);
+      setRefreshKey(key => key + 1);
+    }
+  }
+
+  return (
+    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-black text-slate-900 dark:text-white">Season Trophy Awards</h2>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            Every archived league champion across all tiers. Winners are locked once their season ends.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={archiveChampions}
+          disabled={archiving}
+          className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-black text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+        >
+          {archiving ? 'Archiving…' : 'Archive due season champions'}
+        </button>
+      </header>
+      {archiveResult && <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{archiveResult}</p>}
+      <TrophyCabinet key={refreshKey} mode="all" />
+    </section>
+  );
+}
 
 // Custom glowing status badge component
 function GlowingBadge({ status, children }) {
@@ -395,8 +437,14 @@ function AdminContent() {
   }
 
   async function handleAdminSubmitScore() {
+    const homeScore = Number(scoreSubmissionModal.homeScore);
+    const awayScore = Number(scoreSubmissionModal.awayScore);
     if (!scoreSubmissionModal.fixtureId || scoreSubmissionModal.homeScore === '' || scoreSubmissionModal.awayScore === '') {
       setMessage('Please provide both home and away scores.');
+      return;
+    }
+    if (!Number.isInteger(homeScore) || !Number.isInteger(awayScore) || homeScore < 0 || awayScore < 0 || homeScore > 99 || awayScore > 99) {
+      setMessage('Scores must be whole numbers from 0 to 99.');
       return;
     }
 
@@ -404,8 +452,8 @@ function AdminContent() {
     try {
       await adminSubmitScore(
         scoreSubmissionModal.fixtureId,
-        scoreSubmissionModal.homeScore,
-        scoreSubmissionModal.awayScore,
+        homeScore,
+        awayScore,
         scoreSubmissionModal.notes
       );
       setMessage('Score submitted successfully by admin.');
@@ -564,7 +612,12 @@ function AdminContent() {
         />
       )}
 
-      {activeTab === 'trophy-cabinet' && <AdminTrophyCabinet />}
+      {activeTab === 'trophy-cabinet' && (
+        <div className="space-y-6">
+          <AdminTrophyCabinet />
+          <SeasonTrophyAwards />
+        </div>
+      )}
 
       {activeTab === 'cup-management' && (
         <GlassCard>
@@ -1320,6 +1373,7 @@ function AdminContent() {
                     type="number"
                     min="0"
                     max="99"
+                    step="1"
                     value={scoreSubmissionModal.homeScore}
                     onChange={(e) => setScoreSubmissionModal({ ...scoreSubmissionModal, homeScore: e.target.value })}
                     className="w-full"
@@ -1331,6 +1385,7 @@ function AdminContent() {
                     type="number"
                     min="0"
                     max="99"
+                    step="1"
                     value={scoreSubmissionModal.awayScore}
                     onChange={(e) => setScoreSubmissionModal({ ...scoreSubmissionModal, awayScore: e.target.value })}
                     className="w-full"

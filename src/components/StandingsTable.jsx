@@ -3,6 +3,19 @@ import { fetchStandings } from '../lib/leagueApi.js';
 import { supabase } from '../lib/supabase.js';
 import Spinner from './Spinner.jsx';
 
+const STAT_COLUMNS = [
+  { label: 'PTS', value: row => row.points ?? 0, emphasized: true },
+  { label: 'GD', value: row => row.goal_difference ?? 0 },
+  { label: 'P', value: row => row.played ?? 0 },
+  { label: 'W', value: row => row.won ?? 0 },
+  { label: 'D', value: row => row.draw ?? 0 },
+  { label: 'L', value: row => row.lost ?? 0 },
+  { label: 'GF', value: row => row.goals_for ?? 0 },
+  { label: 'GA', value: row => row.goals_against ?? 0 },
+  { label: 'PP', value: row => row.penalty_points ?? 0 },
+  { label: 'Form', value: row => row.form || '—' },
+];
+
 export default function StandingsTable({ division, league, season }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,62 +62,65 @@ export default function StandingsTable({ division, league, season }) {
     );
   }
 
+  const activeCompetition = [league, division, season].filter(value => value !== undefined && value !== null && value !== '').join(' · ');
+
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg dark:shadow-xl">
-      <div className="overflow-x-auto w-full">
-        <table className="min-w-[800px] w-full divide-y divide-slate-200 dark:divide-slate-700 text-sm">
-          <thead className="bg-slate-900 dark:bg-slate-800 text-white">
-            <tr>
-              {['#', 'League', 'Division', 'Club', 'Manager', 'P', 'W', 'D', 'L', 'GF', 'GA', 'GD', 'PP', 'Pts', 'Form'].map((head) => (
-                <th key={head} className="px-3 py-3 text-left font-bold">
-                  {head}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-            {rows.map((row, index) => {
-              const position = index + 1;
-              const getPositionColor = (pos) => {
-                if (pos >= 1 && pos <= 10) return 'bg-emerald-500 text-white dark:bg-emerald-600';
-                if (pos >= 11 && pos <= 18) return 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white';
-                if (pos >= 19 && pos <= 20) return 'bg-rose-500 text-white dark:bg-rose-600';
-                return 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white';
-              };
-              return (
-                <tr key={row.club_id ?? row.id ?? index} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                  <td className="px-3 py-3">
-                    <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm ${getPositionColor(position)}`}>
-                      {position}
-                    </span>
-                  </td>
-                  <td className="px-3 py-3 font-bold text-slate-900 dark:text-white">{row.league_name || '-'}</td>
-                  <td className="px-3 py-3 text-slate-700 dark:text-slate-300">{row.division_name || row.division || '-'}</td>
-                  <td className="px-3 py-3 font-bold text-slate-900 dark:text-white">{row.club_name || row.team_name || 'Unassigned'}</td>
-                  <td className="px-3 py-3 font-semibold text-slate-700 dark:text-slate-300">{row.manager_name || row.player_name || 'Unassigned'}</td>
-                  <td className="px-3 py-3 text-slate-700 dark:text-slate-300">{row.played ?? 0}</td>
-                  <td className="px-3 py-3 text-slate-700 dark:text-slate-300">{row.won ?? 0}</td>
-                  <td className="px-3 py-3 text-slate-700 dark:text-slate-300">{row.draw ?? 0}</td>
-                  <td className="px-3 py-3 text-slate-700 dark:text-slate-300">{row.lost ?? 0}</td>
-                  <td className="px-3 py-3 text-slate-700 dark:text-slate-300">{row.goals_for ?? 0}</td>
-                  <td className="px-3 py-3 text-slate-700 dark:text-slate-300">{row.goals_against ?? 0}</td>
-                  <td className="px-3 py-3 text-slate-700 dark:text-slate-300">{row.goal_difference ?? 0}</td>
-                  <td className="px-3 py-3 text-slate-700 dark:text-slate-300">{row.penalty_points ?? 0}</td>
-                  <td className="px-3 py-3 font-black text-pitch">{row.points ?? 0}</td>
-                  <td className="px-3 py-3 font-semibold text-slate-700 dark:text-slate-300">{row.form || '-'}</td>
-                </tr>
-              );
-            })}
-            {rows.length === 0 && (
+    <section aria-label="League standings" className="space-y-2">
+      <h2 className="text-sm font-black text-slate-700 dark:text-slate-200">
+        {activeCompetition || 'All competitions'}
+      </h2>
+      <div className="w-full rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+        <div className="w-full overflow-x-auto rounded-xl">
+          <table className="w-full min-w-[780px] border-separate border-spacing-0 text-sm">
+            <thead className="sticky top-0 z-20 bg-slate-900 text-white dark:bg-slate-800">
               <tr>
-                <td colSpan="15" className="px-3 py-8 text-center text-slate-500 dark:text-slate-400">
-                  No configured clubs match these standings filters.
-                </td>
+                <th scope="col" className="sticky left-0 z-30 w-64 min-w-64 bg-slate-900 px-3 py-3 text-left font-bold dark:bg-slate-800">
+                  # / Club &amp; Manager
+                </th>
+                {STAT_COLUMNS.map(column => (
+                  <th key={column.label} scope="col" className={`whitespace-nowrap px-3 py-3 text-center font-bold ${column.emphasized ? 'text-amber-300' : ''}`}>
+                    {column.label}
+                  </th>
+                ))}
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((row, index) => {
+                const position = index + 1;
+                const clubName = row.club_name || row.team_name || 'Unassigned club';
+                const managerName = row.manager_name || row.player_name || 'Manager unassigned';
+                return (
+                  <tr key={row.club_id ?? row.id ?? index} className="group">
+                    <th scope="row" className="sticky left-0 z-10 w-64 min-w-64 border-b border-slate-200 bg-white px-3 py-2.5 text-left align-middle dark:border-slate-700 dark:bg-slate-900">
+                      <div className="flex items-center gap-2.5">
+                        <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${position <= 3 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-white'}`}>
+                          {position}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block break-words font-black leading-5 text-slate-900 group-hover:text-pitch dark:text-white">{clubName}</span>
+                          <span className="block break-words text-xs font-medium leading-4 text-slate-500 dark:text-slate-400">{managerName}</span>
+                        </span>
+                      </div>
+                    </th>
+                    {STAT_COLUMNS.map(column => (
+                      <td key={column.label} className={`whitespace-nowrap border-b border-slate-200 px-3 py-2.5 text-center dark:border-slate-700 ${column.emphasized ? 'font-black text-pitch' : 'font-semibold text-slate-700 dark:text-slate-300'}`}>
+                        {column.value(row)}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+              {rows.length === 0 && (
+                <tr>
+                  <td colSpan={STAT_COLUMNS.length + 1} className="px-3 py-8 text-center text-slate-500 dark:text-slate-400">
+                    No configured clubs match these standings filters.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
