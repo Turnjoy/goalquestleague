@@ -8,6 +8,8 @@ Two extra collage crops are reserved for special awards: the hand is the Golden 
 
 All 52 local PNGs are under `image/achievement/processed`. The source PDF `Gold and Silver Soccer Trophy-7.pdf` was not present in the provided folder, so no PDF pages were extracted. The project logo already exists at `public/goalquest-logo.webp`.
 
+Trophy PNGs use transparent backgrounds. To remove backgrounds from the existing bucket assets again, install `rembg` with `python -m pip install rembg`, set `SUPABASE_SERVICE_ROLE_KEY` in the process environment, and run `node scripts/remove-trophy-backgrounds.mjs`. The script downloads the current 52 bucket objects, writes transparent square PNGs, and overwrites those same paths. It does not edit source images.
+
 ## Supabase setup
 
 1. Apply `supabase-migrations/20261208_trophy_pipeline.sql` in the Supabase SQL editor or through the project's migration workflow. It creates and seeds the tier catalog, awards and season history tables, public storage bucket, RLS rules, and the public history projection. It also grants anonymous access to the existing standings directory RPCs.
