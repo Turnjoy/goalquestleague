@@ -6,6 +6,7 @@ import ProtectedRoute from '../components/ProtectedRoute.jsx';
 import SeasonClubAssignments from '../components/SeasonClubAssignments.jsx';
 import AdminTrophyCabinet from '../components/AdminTrophyCabinet.jsx';
 import TrophyCabinet from '../components/TrophyCabinet.jsx';
+import TrophyCanvas from '../components/TrophyCanvas.jsx';
 import {
   deductPlayerPoints,
   fetchDisputedFixtures,
@@ -29,6 +30,58 @@ import {
 } from '../lib/leagueApi.js';
 import { CLUB_LEAGUE_DIVISIONS, CLUB_LEAGUE_NAMES, DIVISION_NAMES, LEAGUE_NAMES, LEAGUES, UNASSIGNED_DIVISION } from '../lib/divisions.js';
 import { supabase } from '../lib/supabase.js';
+
+function TrophyTierPreview() {
+  const [tiers, setTiers] = useState([]);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    supabase.from('trophy_tiers')
+      .select('id, league_name, division_name, base_image_url, sort_order')
+      .order('sort_order')
+      .then(({ data, error: tierError }) => {
+        if (!mounted) return;
+        if (tierError) setError(tierError.message);
+        else setTiers(data ?? []);
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  function imageUrl(path) {
+    const objectPath = String(path || '').replace(/^trophy-cups\//, '');
+    return supabase.storage.from('trophy-cups').getPublicUrl(objectPath).data.publicUrl;
+  }
+
+  if (error) return <p role="alert" className="text-sm font-semibold text-rose-600">{error}</p>;
+  if (!tiers.length) return null;
+  return (
+    <div>
+      <h3 className="text-base font-black text-slate-900 dark:text-white">Trophy Preview — all 50 tiers</h3>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        How each tier's trophy renders with league, division, club, manager, and season on the plaque.
+      </p>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {tiers.map(tier => (
+          <article key={tier.id} className="rounded-xl border border-slate-200 bg-white p-3 shadow dark:border-slate-700 dark:bg-slate-900">
+            <TrophyCanvas
+              imageUrl={imageUrl(tier.base_image_url)}
+              league={tier.league_name}
+              division={tier.division_name}
+              club="Club Name"
+              manager="Manager Name"
+              season="Season"
+              canDownload
+            />
+            <p className="mt-2 text-center text-xs font-bold text-slate-600 dark:text-slate-300">
+              {tier.league_name} · {tier.division_name}
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function SeasonTrophyAwards() {
   const [archiving, setArchiving] = useState(false);
@@ -66,6 +119,7 @@ function SeasonTrophyAwards() {
         </button>
       </header>
       {archiveResult && <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{archiveResult}</p>}
+      <TrophyTierPreview />
       <TrophyCabinet key={refreshKey} mode="all" />
     </section>
   );
