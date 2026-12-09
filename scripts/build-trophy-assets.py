@@ -5,7 +5,7 @@ change tier assignments unless the seed or source set changes.
 Requires Pillow (python -m pip install Pillow).
 """
 from pathlib import Path
-from PIL import Image, ImageOps, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageOps, ImageFilter
 import hashlib, json, random, re
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,25 +57,6 @@ def distance(a,b):
     silhouette=sum(abs(x-y) for x,y in zip(ashape,bshape))/len(ashape)
     return .4*hd + .3*cd + .15*composition + .15*silhouette
 
-def draw_plaque(canvas, title, subtitle):
-    draw=ImageDraw.Draw(canvas)
-    draw.rectangle((115,714,785,864),fill=(16,33,59),outline=(232,184,79),width=5)
-    try:
-        font_path='C:/Windows/Fonts/arialbd.ttf'
-        title_font=ImageFont.truetype(font_path,25)
-        subtitle_font=ImageFont.truetype(font_path,23)
-    except OSError:
-        title_font=ImageFont.load_default(); subtitle_font=ImageFont.load_default()
-    def fit(text,font,size,min_size):
-        while size>min_size and draw.textbbox((0,0),text,font=font)[2]>620:
-            size-=1
-            try: font=ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf',size)
-            except OSError: break
-        return font
-    title_font=fit(title,title_font,25,14); subtitle_font=fit(subtitle,subtitle_font,23,14)
-    draw.text((450,740),title,font=title_font,fill=(246,215,131),anchor='mm')
-    draw.text((450,805),subtitle,font=subtitle_font,fill=(255,255,255),anchor='mm')
-
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     candidates=[]
@@ -92,6 +73,11 @@ def main():
         w,h=im.size
         for row in range(2):
             for col in range(5):
+                # Keep the Golden Boot and Golden Glove source designs exclusive
+                # to their two special-award slots, never among the 50 tier cups.
+                if (page.name == 'Ten Iconic Soccer Trophy Showcase.png' and row == 0 and col == 3) or \
+                   (page.name == 'Ten Unique Football Trophies in Gold and Blue.png' and row == 0 and col == 4):
+                    continue
                 # Trim grid borders and preserve one isolated design per cell.
                 box=(round(col*w/5+3),round(row*h/2+3),round((col+1)*w/5-3),round((row+1)*h/2-3))
                 candidates.append((f'{page.stem}-{row+1}-{col+1}',im.crop(box),page.name))
@@ -115,7 +101,7 @@ def main():
         image=ImageOps.contain(im.convert('RGB'),(900,900),Image.Resampling.LANCZOS)
         canvas=Image.new('RGB',(900,900),(238,240,244))
         canvas.paste(image,((900-image.width)//2,(900-image.height)//2))
-        draw_plaque(canvas,league,divisions)
+        # The browser canvas adds the correctly fitted plaque per award.
         path=OUT/folder/filename; path.parent.mkdir(parents=True,exist_ok=True)
         canvas.save(path,optimize=True)
         rows.append({'league_name':league,'division_name':divisions,'league_slug':folder,'division_slug':slug(divisions),'trophy_slug':f'{folder}/{slug(divisions)}','source_asset':source,'candidate':name,'base_image_path':path.relative_to(ROOT).as_posix(),'storage_path':f'{folder}/{slug(divisions)}.png'})
@@ -130,7 +116,6 @@ def main():
         crop=source.crop((round(col*w/5+3),round(row*h/2+3),round((col+1)*w/5-3),round((row+1)*h/2-3)))
         image=ImageOps.contain(crop,(900,900),Image.Resampling.LANCZOS)
         canvas=Image.new('RGB',(900,900),(238,240,244)); canvas.paste(image,((900-image.width)//2,(900-image.height)//2))
-        draw_plaque(canvas,'GOLDEN GLOVE' if award=='golden-glove' else 'GOLDEN BOOT','CLEAN SHEET AWARD' if award=='golden-glove' else 'TOP GOAL SCORER')
         path=OUT/'special-awards'/f'{award}.png'; path.parent.mkdir(parents=True,exist_ok=True); canvas.save(path,optimize=True)
         special.append({'award_type':award,'source_asset':page.name,'source_crop':f'row-{row+1}-column-{col+1}','base_image_path':path.relative_to(ROOT).as_posix(),'storage_path':f'special-awards/{award}.png'})
     (OUT/'manifest.json').write_text(json.dumps({'seed':SEED,'selection':'farthest-point max-min over perceptual hash, RGB palette, 3x3 color composition, and 8x8 edge silhouette descriptors','tiers':rows,'special_awards':special},indent=2),encoding='utf-8')
