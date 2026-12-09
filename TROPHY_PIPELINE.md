@@ -6,6 +6,8 @@
 
 Two extra collage crops are reserved for special awards: the hand is the Golden Glove (team with the most clean sheets), and the boot is the Golden Boot (top goal scorer). They are exported to `special-awards/golden-glove.png` and `special-awards/golden-boot.png`. Neither award is one of the 50 tier slots.
 
+These same two shared images are used for every league-tier history row and for cup history; there are no per-tier or per-cup duplicate assets. Cup records store Golden Glove and Golden Boot winner names in `cup_histories`.
+
 All 52 local PNGs are under `image/achievement/processed`. The source PDF `Gold and Silver Soccer Trophy-7.pdf` was not present in the provided folder, so no PDF pages were extracted. The project logo already exists at `public/goalquest-logo.webp`.
 
 Trophy PNGs use transparent backgrounds. To remove backgrounds from the existing bucket assets again, install `rembg` with `python -m pip install rembg`, set `SUPABASE_SERVICE_ROLE_KEY` in the process environment, and run `node scripts/remove-trophy-backgrounds.mjs`. The script downloads the current 52 bucket objects, writes transparent square PNGs, and overwrites those same paths. It does not edit source images.
