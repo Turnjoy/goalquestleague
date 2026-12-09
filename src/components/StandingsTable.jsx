@@ -83,7 +83,7 @@ export default function StandingsTable({ division, league, season }) {
                     scope="col"
                     className={`whitespace-nowrap px-2 py-2.5 text-center font-bold text-xs sm:px-3 sm:py-3 sm:text-sm ${
                       column.emphasized ? 'text-amber-300' : ''
-                    } ${idx < 2 ? '' : 'hidden sm:table-cell'}`}
+                    } ${idx < 3 ? '' : 'hidden sm:table-cell'}`}
                   >
                     {column.label}
                   </th>
@@ -113,7 +113,7 @@ export default function StandingsTable({ division, league, season }) {
                         key={column.label}
                         className={`whitespace-nowrap border-b border-slate-200 px-2 py-2 text-center text-xs font-semibold sm:px-3 sm:py-2.5 sm:text-sm dark:border-slate-700 ${
                           column.emphasized ? 'font-black text-pitch' : 'text-slate-700 dark:text-slate-300'
-                        } ${idx < 2 ? '' : 'hidden sm:table-cell'}`}
+                        } ${idx < 3 ? '' : 'hidden sm:table-cell'}`}
                       >
                         {column.value(row)}
                       </td>
