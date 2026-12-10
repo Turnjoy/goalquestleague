@@ -13,16 +13,16 @@ SOURCE = ROOT / 'image' / 'achievement'
 OUT = SOURCE / 'processed'
 SEED = 20261208
 LEAGUES = [
- ('Apex Football League',['Premier','Apex Vanguard','Apex Circuit','Apex Outpost','Apex Arena']),
+ ('Apex Football League',['Premier','Apex Vanguard','Apex Arena','Apex Circuit','Apex Outpost']),
  ('Crown Super League',['Royal','Sovereign','Throne','Regency','Manor']),
- ('Diamond Elite League',['Elite','Prism','Vault','Core','Facet']),
+ ('Diamond Elite League',['Elite','Prism','Facet','Vault','Core']),
  ('Platinum Champions League',['Championship','Masters','Citadel','Forge','Crucible']),
- ('Gold Masters League',['Grandmaster','Aurum','Bullion','Ingot','Reserve']),
- ('Silver Stars League',['Sterling','Supernova','Comet','Orbit','Horizon']),
- ('Bronze Victory League',['Valor','Triumph','Legion','Garrison','Conquest']),
- ('Copper Legends League',['Roots','Saga','Mythic','Odyssey','Relic']),
- ('Iron Warriors League',['Iron Fortress','Steel Bulwark','Vanguard Bastion','Armor Citadel','Siege Ground']),
- ('Steel Titans League',['Titan Core','Metal Vanguard','Colossus Ring','Forge Circuit','Alloy Arena']),
+ ('Gold Masters League',['Grandmaster','Aurum','Bullion','Reserve','Ingot']),
+ ('Silver Stars League',['Supernova','Sterling','Comet','Orbit','Horizon']),
+ ('Bronze Victory League',['Triumph','Valor','Conquest','Legion','Garrison']),
+ ('Copper Legends League',['Mythic','Odyssey','Saga','Relic','Roots']),
+ ('Iron Warriors League',['Iron Fortress','Vanguard Bastion','Steel Bulwark','Armor Citadel','Siege Ground']),
+ ('Steel Titans League',['Titan Core','Colossus Ring','Alloy Arena','Forge Circuit','Metal Vanguard']),
 ]
 
 def slug(s): return re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')
