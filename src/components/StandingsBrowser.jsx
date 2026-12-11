@@ -74,13 +74,13 @@ export default function StandingsBrowser({
     if (initialized.current || options.length === 0) return;
     initialized.current = true;
 
-    const league = leagues.includes(initialLeague) ? initialLeague : '';
+    const league = leagues.includes(initialLeague) ? initialLeague : leagues[0] || '';
     const divisionOptions = uniqueValues(
       options
         .filter(option => !league || option.league_name === league)
         .map(option => option.division),
     );
-    const division = divisionOptions.includes(initialDivision) ? initialDivision : '';
+    const division = divisionOptions.includes(initialDivision) ? initialDivision : divisionOptions[0] || '';
     const seasonOptions = uniqueValues(
       matchingOptions(options, league, division).map(option => option.season_year),
     )
@@ -173,7 +173,7 @@ export default function StandingsBrowser({
         </label>
       </div>
       <StandingsTable
-        division={selectedDivision || undefined}
+        division={selectedDivision}
         league={selectedLeague}
         season={selectedSeason ?? undefined}
         limitToTop10={limitToTop10}
