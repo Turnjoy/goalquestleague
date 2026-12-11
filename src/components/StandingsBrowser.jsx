@@ -57,12 +57,30 @@ export default function StandingsBrowser({
     };
   }, []);
 
-  const leagues = useMemo(() => uniqueValues(options.map(option => option.league_name)).sort(), [options]);
-  const divisions = useMemo(() => uniqueValues(
-    options
-      .filter(option => !selectedLeague || option.league_name === selectedLeague)
-      .map(option => option.division),
-  ).sort(), [options, selectedLeague]);
+  const leagues = useMemo(() => {
+    const unique = uniqueValues(options.map(option => option.league_name));
+    // Sort with Apex Football League first, then alphabetically
+    return unique.sort((a, b) => {
+      if (a === 'Apex Football League') return -1;
+      if (b === 'Apex Football League') return 1;
+      return a.localeCompare(b);
+    });
+  }, [options]);
+  const divisions = useMemo(() => {
+    const unique = uniqueValues(
+      options
+        .filter(option => !selectedLeague || option.league_name === selectedLeague)
+        .map(option => option.division),
+    );
+    // Sort with Premier first for Apex Football League, then alphabetically
+    return unique.sort((a, b) => {
+      if (selectedLeague === 'Apex Football League') {
+        if (a === 'Premier') return -1;
+        if (b === 'Premier') return 1;
+      }
+      return a.localeCompare(b);
+    });
+  }, [options, selectedLeague]);
   const seasons = useMemo(() => uniqueValues(
     matchingOptions(options, selectedLeague, selectedDivision).map(option => option.season_year),
   )
