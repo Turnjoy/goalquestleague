@@ -123,11 +123,6 @@ function mapStandingsDirectoryRow(row) {
 export async function fetchStandings(divisionOrFilters = {}, league, seasonYear) {
   const filters = normalizeStandingsFilters(divisionOrFilters, league, seasonYear);
   
-  // Always require league and division to show standings - never show all clubs
-  if (!filters.league || !filters.division) {
-    return [];
-  }
-  
   let scopes = [{ league: filters.league, division: filters.division }];
   if (filters.league && filters.division) {
     scopes = getClubDivisionStorageNames(filters.league, filters.division)

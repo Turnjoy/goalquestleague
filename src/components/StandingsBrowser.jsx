@@ -74,13 +74,49 @@ export default function StandingsBrowser({
     if (initialized.current || options.length === 0) return;
     initialized.current = true;
 
-    const league = leagues.includes(initialLeague) ? initialLeague : leagues[0] || '';
-    const divisionOptions = uniqueValues(
-      options
-        .filter(option => !league || option.league_name === league)
-        .map(option => option.division),
-    );
-    const division = divisionOptions.includes(initialDivision) ? initialDivision : divisionOptions[0] || '';
+    // Priority: use profile league/division if available and valid
+    let league = '';
+    let division = '';
+    
+    if (profile?.league_name && leagues.includes(profile.league_name)) {
+      league = profile.league_name;
+      const profileDivisions = uniqueValues(
+        options
+          .filter(option => option.league_name === league)
+          .map(option => option.division),
+      );
+      if (profile.division && profileDivisions.includes(profile.division)) {
+        division = profile.division;
+      } else {
+        division = profileDivisions[0] || '';
+      }
+    } else if (profile?.division === 'Trial' || !profile?.league_name) {
+      // Trial or unassigned players: look for Trial division across all leagues
+      const trialOption = options.find(option => option.division === 'Trial');
+      if (trialOption) {
+        league = trialOption.league_name;
+        division = 'Trial';
+      } else {
+        // Fallback to first available league/division
+        league = leagues[0] || '';
+        const divisionOptions = uniqueValues(
+          options
+            .filter(option => !league || option.league_name === league)
+            .map(option => option.division),
+        );
+        division = divisionOptions[0] || '';
+      }
+    } else {
+      // Fallback to first available league/division
+      league = leagues[0] || '';
+      const divisionOptions = uniqueValues(
+        options
+          .filter(option => !league || option.league_name === league)
+          .map(option => option.division),
+      );
+      division = divisionOptions[0] || '';
+    }
+
     const seasonOptions = uniqueValues(
       matchingOptions(options, league, division).map(option => option.season_year),
     )
@@ -94,7 +130,7 @@ export default function StandingsBrowser({
     setSelectedSeason(
       seasonOptions.includes(preferredSeason) ? preferredSeason : seasonOptions[0] ?? null,
     );
-  }, [initialDivision, initialLeague, initialSeason, leagues, options]);
+  }, [initialDivision, initialLeague, initialSeason, leagues, options, profile]);
 
   useEffect(() => {
     if (!initialized.current || options.length === 0) return;
@@ -102,16 +138,6 @@ export default function StandingsBrowser({
     if (selectedDivision && !divisions.includes(selectedDivision)) setSelectedDivision(divisions[0] || '');
     if (seasons.length > 0 && !seasons.includes(selectedSeason)) setSelectedSeason(seasons[0]);
   }, [divisions, leagues, options.length, seasons, selectedDivision, selectedLeague, selectedSeason]);
-
-  useEffect(() => {
-    if (initialized.current) return;
-    if (profile?.league_name && leagues.includes(profile.league_name)) {
-      setSelectedLeague(profile.league_name);
-      if (profile.division && divisions.includes(profile.division)) {
-        setSelectedDivision(profile.division);
-      }
-    }
-  }, [profile, leagues, divisions]);
 
   if (loadingOptions) return <Spinner label="Loading standings filters" />;
   if (optionsError) {
@@ -173,8 +199,8 @@ export default function StandingsBrowser({
         </label>
       </div>
       <StandingsTable
-        division={selectedDivision}
-        league={selectedLeague}
+        division={selectedDivision || undefined}
+        league={selectedLeague || undefined}
         season={selectedSeason ?? undefined}
         limitToTop10={limitToTop10}
       />
