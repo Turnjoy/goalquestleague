@@ -98,8 +98,8 @@ export default function StandingsBrowser({
 
   useEffect(() => {
     if (!initialized.current || options.length === 0) return;
-    if (selectedLeague && !leagues.includes(selectedLeague)) setSelectedLeague('');
-    if (selectedDivision && !divisions.includes(selectedDivision)) setSelectedDivision('');
+    if (selectedLeague && !leagues.includes(selectedLeague)) setSelectedLeague(leagues[0] || '');
+    if (selectedDivision && !divisions.includes(selectedDivision)) setSelectedDivision(divisions[0] || '');
     if (seasons.length > 0 && !seasons.includes(selectedSeason)) setSelectedSeason(seasons[0]);
   }, [divisions, leagues, options.length, seasons, selectedDivision, selectedLeague, selectedSeason]);
 
@@ -139,7 +139,6 @@ export default function StandingsBrowser({
             }}
             className="mt-1 block rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
           >
-            <option value="">All leagues</option>
             {leagues.map(league => (
               <option key={league} value={league}>{league}</option>
             ))}
@@ -155,7 +154,6 @@ export default function StandingsBrowser({
             }}
             className="mt-1 block rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
           >
-            <option value="">All divisions</option>
             {divisions.map(division => (
               <option key={division} value={division}>{division}</option>
             ))}
@@ -176,7 +174,7 @@ export default function StandingsBrowser({
       </div>
       <StandingsTable
         division={selectedDivision || undefined}
-        league={selectedLeague || undefined}
+        league={selectedLeague}
         season={selectedSeason ?? undefined}
         limitToTop10={limitToTop10}
       />
