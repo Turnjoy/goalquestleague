@@ -18,8 +18,8 @@ export default function LeaderboardPage() {
       </header>
 
       <section className="space-y-6">
-        <h2 className="text-2xl font-black text-ink dark:text-white">Live Standings</h2>
-        <StandingsBrowser />
+        <h2 className="text-2xl font-black text-ink dark:text-white">Top 10 Leaderboard</h2>
+        <StandingsBrowser limitToTop10 />
       </section>
 
       <section className="space-y-4 rounded-md bg-navy p-6 text-white">

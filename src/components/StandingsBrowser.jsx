@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchStandingsOptions } from '../lib/leagueApi.js';
 import StandingsTable from './StandingsTable.jsx';
 import Spinner from './Spinner.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 function uniqueValues(values) {
   return [...new Set(values.filter(Boolean))];
@@ -23,7 +24,9 @@ export default function StandingsBrowser({
   initialLeague = '',
   initialDivision = '',
   initialSeason = null,
+  limitToTop10 = false,
 }) {
+  const { profile } = useAuth();
   const [options, setOptions] = useState([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
   const [optionsError, setOptionsError] = useState('');
@@ -100,6 +103,16 @@ export default function StandingsBrowser({
     if (seasons.length > 0 && !seasons.includes(selectedSeason)) setSelectedSeason(seasons[0]);
   }, [divisions, leagues, options.length, seasons, selectedDivision, selectedLeague, selectedSeason]);
 
+  useEffect(() => {
+    if (initialized.current) return;
+    if (profile?.league_name && leagues.includes(profile.league_name)) {
+      setSelectedLeague(profile.league_name);
+      if (profile.division && divisions.includes(profile.division)) {
+        setSelectedDivision(profile.division);
+      }
+    }
+  }, [profile, leagues, divisions]);
+
   if (loadingOptions) return <Spinner label="Loading standings filters" />;
   if (optionsError) {
     return (
@@ -165,6 +178,7 @@ export default function StandingsBrowser({
         division={selectedDivision || undefined}
         league={selectedLeague || undefined}
         season={selectedSeason ?? undefined}
+        limitToTop10={limitToTop10}
       />
     </div>
   );

@@ -16,7 +16,7 @@ const STAT_COLUMNS = [
   { label: 'Form', value: row => row.form || '—' },
 ];
 
-export default function StandingsTable({ division, league, season }) {
+export default function StandingsTable({ division, league, season, limitToTop10 = false }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -63,6 +63,7 @@ export default function StandingsTable({ division, league, season }) {
   }
 
   const activeCompetition = [league, division, season].filter(value => value !== undefined && value !== null && value !== '').join(' · ');
+  const displayRows = limitToTop10 ? rows.slice(0, 10) : rows;
 
   return (
     <section aria-label="League standings" className="space-y-2">
@@ -91,7 +92,7 @@ export default function StandingsTable({ division, league, season }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, index) => {
+              {displayRows.map((row, index) => {
                 const position = index + 1;
                 const clubName = row.club_name || row.team_name || 'Unassigned club';
                 const managerName = row.manager_name || row.player_name || 'Manager unassigned';
@@ -121,7 +122,7 @@ export default function StandingsTable({ division, league, season }) {
                   </tr>
                 );
               })}
-              {rows.length === 0 && (
+              {displayRows.length === 0 && (
                 <tr>
                   <td colSpan={STAT_COLUMNS.length + 1} className="px-2 py-6 text-center text-xs text-slate-500 dark:text-slate-400 sm:px-3 sm:py-8 sm:text-sm">
                     No configured clubs match these standings filters.
