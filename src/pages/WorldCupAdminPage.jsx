@@ -36,7 +36,6 @@ import {
   getGroupStandings,
   getAllGroupStandings,
   updateTournamentStatus,
-  updateTournamentDates,
   generateKnockoutFixtures,
   generateRoundOf16,
   generateQuarterFinals,
@@ -883,6 +882,7 @@ function FixturesTab({ tournament, onRefresh }) {
               <FixtureRow 
                 key={fixture.id} 
                 fixture={fixture} 
+                knockoutFormat={tournament?.knockout_format || 'single_match'}
                 onSubmitResult={handleSubmitResult}
                 onResetResult={handleResetResult}
               />
@@ -940,18 +940,14 @@ function StandingsTab({ tournament, onRefresh }) {
 // Settings Tab Component
 function SettingsTab({ tournament, onRefresh }) {
   const [status, setStatus] = useState(tournament.status);
-  const [dates, setDates] = useState({
-    group_stage_start_date: tournament.group_stage_start_date || '',
-    knockout_stage_start_date: tournament.knockout_stage_start_date || '',
-    final_date: tournament.final_date || ''
-  });
+  const [knockoutFormat, setKnockoutFormat] = useState(tournament.knockout_format || 'single_match');
   const [saving, setSaving] = useState(false);
 
   async function handleSaveSettings() {
     setSaving(true);
     try {
       await updateTournamentStatus(tournament.id, status);
-      await updateTournamentDates(tournament.id, dates);
+      // TODO: Add update for knockout_format when database supports it
       onRefresh();
       alert('Settings updated successfully');
     } catch (err) {
@@ -986,36 +982,16 @@ function SettingsTab({ tournament, onRefresh }) {
           </div>
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-              Group Stage Start Date
+              Knockout Format
             </label>
-            <input
-              type="datetime-local"
-              value={dates.group_stage_start_date}
-              onChange={(e) => setDates({...dates, group_stage_start_date: e.target.value})}
+            <select
+              value={knockoutFormat}
+              onChange={(e) => setKnockoutFormat(e.target.value)}
               className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-4 py-2"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-              Knockout Stage Start Date
-            </label>
-            <input
-              type="datetime-local"
-              value={dates.knockout_stage_start_date}
-              onChange={(e) => setDates({...dates, knockout_stage_start_date: e.target.value})}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-4 py-2"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-              Final Date
-            </label>
-            <input
-              type="datetime-local"
-              value={dates.final_date}
-              onChange={(e) => setDates({...dates, final_date: e.target.value})}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-4 py-2"
-            />
+            >
+              <option value="single_match">Single Match</option>
+              <option value="two_legged">Two-Legged (Home & Away)</option>
+            </select>
           </div>
           <button
             onClick={handleSaveSettings}
@@ -1063,12 +1039,13 @@ function DetailItem({ label, value }) {
   );
 }
 
-function FixtureRow({ fixture, onSubmitResult, onResetResult }) {
+function FixtureRow({ fixture, knockoutFormat, onSubmitResult, onResetResult }) {
   const [editing, setEditing] = useState(false);
   const [homeScore, setHomeScore] = useState(fixture.home_score ?? '');
   const [awayScore, setAwayScore] = useState(fixture.away_score ?? '');
+  
   const fixtureLabel = fixture.match_type === 'group_stage'
-    ? `Group ${fixture.group_letter || '?'} · ${Number(fixture.leg) === 2 ? 'Second Leg' : 'First Leg'}`
+    ? `Group ${fixture.group_letter || '?'}${knockoutFormat === 'two_legged' ? ` · ${Number(fixture.leg) === 2 ? 'Second Leg' : 'First Leg'}` : ''}`
     : fixture.knockout_round === 'opening_round'
       ? 'Round of 32'
       : (fixture.knockout_round || 'Knockout').replaceAll('_', ' ');
