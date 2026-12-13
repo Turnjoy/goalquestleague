@@ -388,12 +388,7 @@ export async function generateDraftPreview(configId) {
   return {
     fixturePreview,
     bracketPreview,
-    totalFixtures: fixturePreview.length,
-    timeline: {
-      start_date: config.start_date,
-      end_date: config.end_date,
-      match_deadlines: config.match_deadlines
-    }
+    totalFixtures: fixturePreview.length
   };
 }
 

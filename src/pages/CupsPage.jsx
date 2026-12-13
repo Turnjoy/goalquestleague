@@ -12,6 +12,7 @@ export default function CupsPage() {
   const [standings, setStandings] = useState([]);
   const [participants, setParticipants] = useState([]);
   const [section, setSection] = useState('Fixtures');
+  const [selectedRound, setSelectedRound] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [error, setError] = useState('');
@@ -73,15 +74,32 @@ export default function CupsPage() {
     return () => { cancelled = true; };
   }, [selectedId]);
 
+  useEffect(() => {
+    if (!selectedId) {
+      setSelectedRound('');
+      return;
+    }
+    // Auto-select the first ongoing/uncompleted round
+    const rounds = [...new Set(fixtures.map(f => f.round_name))];
+    const ongoingRound = rounds.find(round => 
+      fixtures.some(f => f.round_name === round && f.status !== 'completed')
+    );
+    setSelectedRound(ongoingRound || rounds[0] || '');
+  }, [selectedId, fixtures]);
+
   const selectedCup = configs.find((config) => config.id === selectedId);
-  const groupedFixtures = useMemo(() => fixtures.reduce((groups, fixture) => {
+  const availableRounds = useMemo(() => [...new Set(fixtures.map(f => f.round_name))].sort(), [fixtures]);
+  const filteredFixtures = useMemo(() => 
+    selectedRound ? fixtures.filter(f => f.round_name === selectedRound) : fixtures
+  , [fixtures, selectedRound]);
+  const groupedFixtures = useMemo(() => filteredFixtures.reduce((groups, fixture) => {
     const round = fixture.round_name || 'Fixtures';
     const leg = fixture.is_first_leg ? 'First Leg' : fixture.is_second_leg ? 'Second Leg' : '';
     const key = leg ? `${round} · ${leg}` : round;
     groups[key] ||= [];
     groups[key].push(fixture);
     return groups;
-  }, {}), [fixtures]);
+  }, {}), [filteredFixtures]);
   const groupedStandings = useMemo(() => standings.reduce((groups, row) => {
     const key = row.group_letter || 'Overall';
     groups[key] ||= [];
@@ -139,6 +157,21 @@ export default function CupsPage() {
                 <Summary icon={Users} label="Clubs" value={participants.length} />
               </div>
             </section>
+          )}
+
+          {section === 'Fixtures' && availableRounds.length > 1 && (
+            <div className="flex items-center gap-3">
+              <label className="text-sm font-bold text-slate-700 dark:text-slate-300">Round</label>
+              <select
+                value={selectedRound}
+                onChange={(e) => setSelectedRound(e.target.value)}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+              >
+                {availableRounds.map((round) => (
+                  <option key={round} value={round}>{round}</option>
+                ))}
+              </select>
+            </div>
           )}
 
           <nav className="flex gap-2 overflow-x-auto" aria-label="Cup information">

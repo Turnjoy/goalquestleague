@@ -331,9 +331,6 @@ function CupSetupModal({ competition, onClose, onComplete }) {
   const [step, setStep] = useState(1);
   const [seasonYear, setSeasonYear] = useState(new Date().getFullYear());
   const [config, setConfig] = useState({
-    start_date: '',
-    end_date: '',
-    match_deadlines: {},
     has_group_stage: false,
     number_of_groups: 0,
     group_format: 'single_round_robin',
@@ -348,12 +345,7 @@ function CupSetupModal({ competition, onClose, onComplete }) {
   async function handleInitializeConfiguration() {
     setLoading(true);
     try {
-      const configData = {
-        ...config,
-        match_deadlines: JSON.stringify(config.match_deadlines)
-      };
-      
-      const newConfigId = await createCupConfiguration(competition.name, seasonYear, configData);
+      const newConfigId = await createCupConfiguration(competition.name, seasonYear, config);
       setConfigId(newConfigId);
       
       // Auto-qualify clubs
@@ -400,12 +392,12 @@ function CupSetupModal({ competition, onClose, onComplete }) {
         </div>
 
         <div className="p-6">
-          {/* Step 1: Timeline & Format */}
+          {/* Step 1: Format */}
           {step === 1 && (
             <div className="space-y-6">
               <div>
                 <h3 className="font-semibold text-slate-900 dark:text-white mb-4">
-                  Timeline & Deadlines
+                  Season
                 </h3>
                 <div className="space-y-4">
                   <div>
@@ -416,28 +408,6 @@ function CupSetupModal({ competition, onClose, onComplete }) {
                       type="number"
                       value={seasonYear}
                       onChange={(e) => setSeasonYear(parseInt(e.target.value))}
-                      className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-4 py-2"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                      Start Date
-                    </label>
-                    <input
-                      type="datetime-local"
-                      value={config.start_date}
-                      onChange={(e) => setConfig({...config, start_date: e.target.value})}
-                      className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-4 py-2"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                      End Date
-                    </label>
-                    <input
-                      type="datetime-local"
-                      value={config.end_date}
-                      onChange={(e) => setConfig({...config, end_date: e.target.value})}
                       className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-4 py-2"
                     />
                   </div>
@@ -657,25 +627,6 @@ function DraftPreviewModal({ preview, config, onClose, onActivate }) {
         </div>
 
         <div className="p-6 space-y-6">
-          {/* Timeline */}
-          <div className="bg-slate-50 dark:bg-slate-900 rounded-lg p-4">
-            <h3 className="font-semibold text-slate-900 dark:text-white mb-3">Timeline</h3>
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <span className="text-slate-600 dark:text-slate-400">Start:</span>
-                <span className="ml-2 font-medium text-slate-900 dark:text-white">
-                  {preview.timeline?.start_date ? new Date(preview.timeline.start_date).toLocaleDateString() : 'Not set'}
-                </span>
-              </div>
-              <div>
-                <span className="text-slate-600 dark:text-slate-400">End:</span>
-                <span className="ml-2 font-medium text-slate-900 dark:text-white">
-                  {preview.timeline?.end_date ? new Date(preview.timeline.end_date).toLocaleDateString() : 'Not set'}
-                </span>
-              </div>
-            </div>
-          </div>
-
           {/* Fixture Preview */}
           <div>
             <h3 className="font-semibold text-slate-900 dark:text-white mb-3">
