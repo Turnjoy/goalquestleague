@@ -29,6 +29,7 @@ import {
   getCupParticipants,
   assignParticipantGroups,
   generateCupGroupFixtures,
+  generateCupKnockoutFixtures,
   getCupFixtures,
   submitCupFixtureResult,
   resetCupFixtureResult,
@@ -365,6 +366,8 @@ function CupSetupModal({ competition, onClose, onComplete }) {
     try {
       if (config.has_group_stage) {
         await generateCupGroupFixtures(configId);
+      } else {
+        await generateCupKnockoutFixtures(configId);
       }
       
       const preview = await generateDraftPreview(configId);

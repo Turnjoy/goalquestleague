@@ -139,6 +139,14 @@ export async function generateCupGroupFixtures(configId) {
   return data;
 }
 
+export async function generateCupKnockoutFixtures(configId) {
+  const { data, error } = await supabase.rpc('generate_cup_knockout_fixtures', {
+    config_id: configId
+  });
+  if (error) throw error;
+  return data;
+}
+
 export async function getCupFixtures(configId, filters = {}) {
   let query = supabase
     .from('cup_fixtures')
