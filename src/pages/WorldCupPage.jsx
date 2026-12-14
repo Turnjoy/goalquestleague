@@ -195,7 +195,7 @@ export default function WorldCupPage() {
           <GroupsContent groupAssignments={groupAssignments} />
         )}
         {activeTab === 'fixtures' && (
-          <FixturesContent fixtures={fixtures} />
+          <FixturesContent fixtures={fixtures} twoLegged={tournament.knockout_format === 'two_legged'} />
         )}
         {activeTab === 'standings' && (
           <StandingsContent standings={standings} />
@@ -302,7 +302,7 @@ function GroupsContent({ groupAssignments }) {
   );
 }
 
-function FixturesContent({ fixtures }) {
+function FixturesContent({ fixtures, twoLegged = false }) {
   const [filter, setFilter] = useState('all');
 
   const filteredFixtures = fixtures.filter(f => 
@@ -342,7 +342,7 @@ function FixturesContent({ fixtures }) {
               </h3>
             </div>
             <div className="divide-y divide-slate-200 dark:divide-slate-700">
-              {matches.map(fixture => <FixtureDisplay key={fixture.id} fixture={fixture} />)}
+              {matches.map(fixture => <FixtureDisplay key={fixture.id} fixture={fixture} twoLegged={twoLegged} />)}
             </div>
           </div>
         ))
@@ -491,13 +491,18 @@ function Detail({ label, value }) {
   );
 }
 
-function FixtureDisplay({ fixture }) {
+function FixtureDisplay({ fixture, twoLegged = false }) {
   return (
     <div className="p-4 flex items-center justify-between">
       <div className="flex items-center gap-4 flex-1">
         <div className="flex items-center gap-2 flex-1">
           {fixture.display_group_letter && (
             <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">Group {fixture.display_group_letter}</span>
+          )}
+          {twoLegged && fixture.match_type === 'knockout' && (
+            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
+              {Number(fixture.leg) === 2 ? 'Second Leg' : 'First Leg'}
+            </span>
           )}
           <span className="text-xl">{fixture.home_country?.flag_emoji}</span>
           <span className="font-medium text-slate-900 dark:text-white">

@@ -35,7 +35,7 @@ import {
   resetFixtureResult,
   getGroupStandings,
   getAllGroupStandings,
-  updateTournamentStatus,
+  updateTournamentSettings,
   generateKnockoutFixtures,
   generateRoundOf16,
   generateQuarterFinals,
@@ -369,18 +369,6 @@ function OverviewTab({ tournament, onInitialize, onRefresh }) {
           <DetailItem 
             label="Current Round" 
             value={tournament.current_round || 'Not started'} 
-          />
-          <DetailItem 
-            label="Group Stage Start" 
-            value={tournament.group_stage_start_date 
-              ? new Date(tournament.group_stage_start_date).toLocaleDateString() 
-              : 'Not set'} 
-          />
-          <DetailItem 
-            label="Final Date" 
-            value={tournament.final_date 
-              ? new Date(tournament.final_date).toLocaleDateString() 
-              : 'Not set'} 
           />
         </dl>
       </div>
@@ -946,8 +934,7 @@ function SettingsTab({ tournament, onRefresh }) {
   async function handleSaveSettings() {
     setSaving(true);
     try {
-      await updateTournamentStatus(tournament.id, status);
-      // TODO: Add update for knockout_format when database supports it
+      await updateTournamentSettings(tournament.id, { status, knockout_format: knockoutFormat });
       onRefresh();
       alert('Settings updated successfully');
     } catch (err) {
@@ -989,8 +976,8 @@ function SettingsTab({ tournament, onRefresh }) {
               onChange={(e) => setKnockoutFormat(e.target.value)}
               className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-4 py-2"
             >
-              <option value="single_match">Single Match</option>
-              <option value="two_legged">Two-Legged (Home & Away)</option>
+              <option value="single_match">Single Leg (Single Match)</option>
+              <option value="two_legged">Two Legs (Home &amp; Away)</option>
             </select>
           </div>
           <button
@@ -1044,11 +1031,12 @@ function FixtureRow({ fixture, knockoutFormat, onSubmitResult, onResetResult }) 
   const [homeScore, setHomeScore] = useState(fixture.home_score ?? '');
   const [awayScore, setAwayScore] = useState(fixture.away_score ?? '');
   
+  const legLabel = Number(fixture.leg) === 2 ? 'Second Leg' : 'First Leg';
   const fixtureLabel = fixture.match_type === 'group_stage'
-    ? `Group ${fixture.group_letter || '?'}${knockoutFormat === 'two_legged' ? ` · ${Number(fixture.leg) === 2 ? 'Second Leg' : 'First Leg'}` : ''}`
-    : fixture.knockout_round === 'opening_round'
-      ? 'Round of 32'
-      : (fixture.knockout_round || 'Knockout').replaceAll('_', ' ');
+    ? `Group ${fixture.group_letter || '?'} · ${legLabel}`
+    : `${fixture.knockout_round === 'opening_round'
+        ? 'Round of 32'
+        : (fixture.knockout_round || 'Knockout').replaceAll('_', ' ')}${knockoutFormat === 'two_legged' ? ` · ${legLabel}` : ''}`;
 
   const handleSubmit = () => {
     if (homeScore === '' || awayScore === '') return;

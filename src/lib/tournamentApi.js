@@ -381,6 +381,14 @@ export async function updateTournamentStatus(tournamentId, status) {
   if (error) throw error;
 }
 
+export async function updateTournamentSettings(tournamentId, settings) {
+  const { error } = await supabase
+    .from('world_cup_tournaments')
+    .update(settings)
+    .eq('id', tournamentId);
+  if (error) throw error;
+}
+
 export async function updateTournamentDates(tournamentId, dates) {
   const { error } = await supabase
     .from('world_cup_tournaments')

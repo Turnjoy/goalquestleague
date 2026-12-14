@@ -1,5 +1,5 @@
 import { supabase } from './supabase.js';
-import { getClubDivisionDisplayName, getClubDivisionStorageNames } from './divisions.js';
+import { LEAGUES, getClubDivisionDisplayName, getClubDivisionStorageNames } from './divisions.js';
 
 export async function fetchMyFixtures(userId) {
   const { data: assignments, error: assignmentsError } = await supabase
@@ -148,6 +148,27 @@ export async function fetchStandings(divisionOrFilters = {}, league, seasonYear)
   return dedupeStandingsRows(rows)
     .map(mapStandingsDirectoryRow)
     .sort(compareStandingsRows);
+}
+
+const leagueRank = new Map(LEAGUES.map((league, index) => [league.name, index]));
+const tierRank = new Map();
+for (const league of LEAGUES) {
+  league.divisions.forEach((division, index) => {
+    tierRank.set(`${league.name} ${division.name}`, index);
+  });
+}
+
+export async function fetchLeaderboard(limit = 10) {
+  const rows = await fetchStandings({});
+  return rows
+    .filter(row => row.league_name !== 'Trial' && row.division !== 'Trial' && numericValue(row.played) > 0)
+    .sort((left, right) =>
+      (leagueRank.get(left.league_name) ?? Number.MAX_SAFE_INTEGER)
+        - (leagueRank.get(right.league_name) ?? Number.MAX_SAFE_INTEGER)
+      || (tierRank.get(`${left.league_name} ${left.division}`) ?? Number.MAX_SAFE_INTEGER)
+        - (tierRank.get(`${right.league_name} ${right.division}`) ?? Number.MAX_SAFE_INTEGER)
+      || compareStandingsRows(left, right))
+    .slice(0, limit);
 }
 
 export async function fetchStandingsOptions() {

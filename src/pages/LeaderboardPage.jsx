@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import SeoMeta from '../components/SeoMeta.jsx';
-import StandingsBrowser from '../components/StandingsBrowser.jsx';
+import StandingsTable from '../components/StandingsTable.jsx';
 import { PUBLIC_SEO } from '../lib/publicSeo.js';
 
 export default function LeaderboardPage() {
@@ -19,7 +19,7 @@ export default function LeaderboardPage() {
 
       <section className="space-y-6">
         <h2 className="text-2xl font-black text-ink dark:text-white">Top 10 Leaderboard</h2>
-        <StandingsBrowser limitToTop10 />
+        <StandingsTable leaderboard />
       </section>
 
       <section className="space-y-4 rounded-md bg-navy p-6 text-white">

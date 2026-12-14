@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchStandings } from '../lib/leagueApi.js';
+import { fetchLeaderboard, fetchStandings } from '../lib/leagueApi.js';
 import { supabase } from '../lib/supabase.js';
 import Spinner from './Spinner.jsx';
 
@@ -16,7 +16,7 @@ const STAT_COLUMNS = [
   { label: 'Form', value: row => row.form || '—' },
 ];
 
-export default function StandingsTable({ division, league, season, limitToTop10 = false }) {
+export default function StandingsTable({ division, league, season, limitToTop10 = false, leaderboard = false }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -28,7 +28,9 @@ export default function StandingsTable({ division, league, season, limitToTop10 
       setLoading(true);
       setLoadError('');
       try {
-        const data = await fetchStandings({ division, league, season });
+        const data = leaderboard
+          ? await fetchLeaderboard()
+          : await fetchStandings({ division, league, season });
         if (mounted) setRows(data);
       } catch (error) {
         if (mounted) setLoadError(error instanceof Error ? error.message : 'Unknown error');
@@ -51,7 +53,7 @@ export default function StandingsTable({ division, league, season, limitToTop10 
       mounted = false;
       supabase.removeChannel(channel);
     };
-  }, [division, league, season]);
+  }, [division, league, season, leaderboard]);
 
   if (loading) return <Spinner label="Loading live standings" />;
   if (loadError) {
@@ -62,8 +64,10 @@ export default function StandingsTable({ division, league, season, limitToTop10 
     );
   }
 
-  const activeCompetition = [league, division, season].filter(value => value !== undefined && value !== null && value !== '').join(' · ');
-  const displayRows = limitToTop10 ? rows.slice(0, 10) : rows;
+  const activeCompetition = leaderboard
+    ? 'Top 10 · All leagues'
+    : [league, division, season].filter(value => value !== undefined && value !== null && value !== '').join(' · ');
+  const displayRows = limitToTop10 || leaderboard ? rows.slice(0, 10) : rows;
 
   return (
     <section aria-label="League standings" className="space-y-2">
@@ -105,6 +109,11 @@ export default function StandingsTable({ division, league, season, limitToTop10 
                         </span>
                         <span className="min-w-0">
                           <span className="block truncate font-black leading-tight text-slate-900 group-hover:text-pitch dark:text-white sm:leading-5">{clubName}</span>
+                          {leaderboard && (
+                            <span className="block truncate text-[9px] font-bold leading-tight text-indigo-600 dark:text-indigo-400 sm:text-[10px]">
+                              {row.league_name} · {row.division}
+                            </span>
+                          )}
                           <span className="block truncate text-[9px] font-medium leading-tight text-slate-500 dark:text-slate-400 sm:text-xs sm:leading-4">{managerName}</span>
                         </span>
                       </div>
