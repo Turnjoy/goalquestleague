@@ -111,7 +111,7 @@ export default function StandingsTable({ division, league, season, limitToTop10 
                           <span className="block truncate font-black leading-tight text-slate-900 group-hover:text-pitch dark:text-white sm:leading-5">{clubName}</span>
                           {leaderboard && (
                             <span className="block truncate text-[9px] font-bold leading-tight text-indigo-600 dark:text-indigo-400 sm:text-[10px]">
-                              {row.league_name} · {row.division}
+                              {row.division}
                             </span>
                           )}
                           <span className="block truncate text-[9px] font-medium leading-tight text-slate-500 dark:text-slate-400 sm:text-xs sm:leading-4">{managerName}</span>
