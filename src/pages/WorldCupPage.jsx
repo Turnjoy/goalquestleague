@@ -195,7 +195,7 @@ export default function WorldCupPage() {
           <GroupsContent groupAssignments={groupAssignments} />
         )}
         {activeTab === 'fixtures' && (
-          <FixturesContent fixtures={fixtures} twoLegged={tournament.knockout_format === 'two_legged'} />
+          <FixturesContent fixtures={fixtures} twoLegged={tournament.knockout_format === 'two_legged'} currentRound={tournament.current_round} />
         )}
         {activeTab === 'standings' && (
           <StandingsContent standings={standings} />
@@ -302,29 +302,52 @@ function GroupsContent({ groupAssignments }) {
   );
 }
 
-function FixturesContent({ fixtures, twoLegged = false }) {
-  const [filter, setFilter] = useState('all');
+const KNOCKOUT_ROUND_ORDER = ['opening_round', 'round_of_16', 'quarter_final', 'semi_final', 'third_place', 'final'];
 
-  const filteredFixtures = fixtures.filter(f => 
-    filter === 'all' ? true : f.match_type === filter
-  );
+function knockoutRoundLabel(round) {
+  return round === 'opening_round' ? 'Round of 32' : (round || 'knockout').replaceAll('_', ' ');
+}
+
+function FixturesContent({ fixtures, twoLegged = false, currentRound = null }) {
+  const [filter, setFilter] = useState('current');
+
+  const knockoutRounds = [...new Set(fixtures.map(f => f.knockout_round).filter(Boolean))]
+    .sort((a, b) => KNOCKOUT_ROUND_ORDER.indexOf(a) - KNOCKOUT_ROUND_ORDER.indexOf(b));
+
+  const filterOptions = [
+    { id: 'current', label: currentRound ? knockoutRoundLabel(currentRound) : 'Group Stage' },
+    { id: 'all', label: 'All' },
+    { id: 'group_stage', label: 'Group Stage' },
+    ...knockoutRounds.map(round => ({ id: round, label: knockoutRoundLabel(round) })),
+  ];
+
+  const filteredFixtures = fixtures.filter(f => {
+    if (filter === 'all') return true;
+    if (filter === 'current') {
+      return currentRound
+        ? f.match_type === 'knockout' && f.knockout_round === currentRound
+        : f.match_type === 'group_stage';
+    }
+    if (filter === 'group_stage') return f.match_type === 'group_stage';
+    return f.match_type === 'knockout' && f.knockout_round === filter;
+  });
 
   const groupedFixtures = groupFixturesByMatchDay(filteredFixtures);
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-2">
-        {['all', 'group_stage', 'knockout'].map(type => (
+      <div className="flex flex-wrap gap-2">
+        {filterOptions.map(option => (
           <button
-            key={type}
-            onClick={() => setFilter(type)}
+            key={option.id}
+            onClick={() => setFilter(option.id)}
             className={`px-4 py-2 rounded-lg font-medium ${
-              filter === type
+              filter === option.id
                 ? 'bg-indigo-600 text-white'
                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600'
             }`}
           >
-            {type.replace('_', ' ').toUpperCase()}
+            {option.label.toUpperCase()}
           </button>
         ))}
       </div>

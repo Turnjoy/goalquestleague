@@ -54,6 +54,12 @@ const TABS = [
 
 const GROUPS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
+const KNOCKOUT_ROUND_ORDER = ['opening_round', 'round_of_16', 'quarter_final', 'semi_final', 'third_place', 'final'];
+
+function knockoutRoundLabel(round) {
+  return round === 'opening_round' ? 'Round of 32' : (round || 'knockout').replaceAll('_', ' ');
+}
+
 function WorldCupAdminContent() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
@@ -682,18 +688,18 @@ function ManagersTab({ tournament, onRefresh }) {
 function FixturesTab({ tournament, onRefresh }) {
   const [fixtures, setFixtures] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState('current');
+
+  const currentRound = tournament?.current_round || null;
 
   useEffect(() => {
     loadFixtures();
-  }, [tournament, filter]);
+  }, [tournament]);
 
   async function loadFixtures() {
     setLoading(true);
     try {
-      const fixturesData = await getFixtures(tournament.id, 
-        filter === 'all' ? {} : { matchType: filter }
-      );
+      const fixturesData = await getFixtures(tournament.id);
       setFixtures(fixturesData);
     } catch (err) {
       console.error('Failed to load fixtures:', err);
@@ -701,6 +707,27 @@ function FixturesTab({ tournament, onRefresh }) {
       setLoading(false);
     }
   }
+
+  const knockoutRounds = [...new Set(fixtures.map(f => f.knockout_round).filter(Boolean))]
+    .sort((a, b) => KNOCKOUT_ROUND_ORDER.indexOf(a) - KNOCKOUT_ROUND_ORDER.indexOf(b));
+
+  const filterOptions = [
+    { id: 'current', label: currentRound ? knockoutRoundLabel(currentRound) : 'Group Stage' },
+    { id: 'all', label: 'All' },
+    { id: 'group_stage', label: 'Group Stage' },
+    ...knockoutRounds.map(round => ({ id: round, label: knockoutRoundLabel(round) })),
+  ];
+
+  const visibleFixtures = fixtures.filter(fixture => {
+    if (filter === 'all') return true;
+    if (filter === 'current') {
+      return currentRound
+        ? fixture.match_type === 'knockout' && fixture.knockout_round === currentRound
+        : fixture.match_type === 'group_stage';
+    }
+    if (filter === 'group_stage') return fixture.match_type === 'group_stage';
+    return fixture.match_type === 'knockout' && fixture.knockout_round === filter;
+  });
 
   async function handleGenerateFixtures() {
     try {
@@ -792,18 +819,18 @@ function FixturesTab({ tournament, onRefresh }) {
       {/* Controls */}
       <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-4">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-          <div className="flex gap-2">
-            {['all', 'group_stage', 'knockout'].map(type => (
+          <div className="flex flex-wrap gap-2">
+            {filterOptions.map(option => (
               <button
-                key={type}
-                onClick={() => setFilter(type)}
+                key={option.id}
+                onClick={() => setFilter(option.id)}
                 className={`px-4 py-2 rounded-lg font-medium ${
-                  filter === type
+                  filter === option.id
                     ? 'bg-indigo-600 text-white'
                     : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600'
                 }`}
               >
-                {type.replace('_', ' ').toUpperCase()}
+                {option.label.toUpperCase()}
               </button>
             ))}
           </div>
@@ -857,16 +884,16 @@ function FixturesTab({ tournament, onRefresh }) {
       <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
         <div className="p-6 border-b border-slate-200 dark:border-slate-700">
           <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-            Fixtures ({fixtures.length})
+            Fixtures ({visibleFixtures.length})
           </h3>
         </div>
         <div className="divide-y divide-slate-200 dark:divide-slate-700">
-          {fixtures.length === 0 ? (
+          {visibleFixtures.length === 0 ? (
             <div className="p-6 text-center text-slate-500 dark:text-slate-400">
-              No fixtures yet. Generate group fixtures to get started.
+              No fixtures for this selection.
             </div>
           ) : (
-            fixtures.map(fixture => (
+            visibleFixtures.map(fixture => (
               <FixtureRow 
                 key={fixture.id} 
                 fixture={fixture} 
