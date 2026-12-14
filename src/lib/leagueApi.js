@@ -163,11 +163,11 @@ export async function fetchLeaderboard(limit = 10) {
   return rows
     .filter(row => row.league_name !== 'Trial' && row.division !== 'Trial' && numericValue(row.played) > 0)
     .sort((left, right) =>
-      (leagueRank.get(left.league_name) ?? Number.MAX_SAFE_INTEGER)
+      compareStandingsRows(left, right)
+      || (leagueRank.get(left.league_name) ?? Number.MAX_SAFE_INTEGER)
         - (leagueRank.get(right.league_name) ?? Number.MAX_SAFE_INTEGER)
       || (tierRank.get(`${left.league_name} ${left.division}`) ?? Number.MAX_SAFE_INTEGER)
-        - (tierRank.get(`${right.league_name} ${right.division}`) ?? Number.MAX_SAFE_INTEGER)
-      || compareStandingsRows(left, right))
+        - (tierRank.get(`${right.league_name} ${right.division}`) ?? Number.MAX_SAFE_INTEGER))
     .slice(0, limit);
 }
 
